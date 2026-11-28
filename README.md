@@ -33,8 +33,6 @@ Independent authors live and die by Amazon reviews. A single review can shift da
 | Frontend | React + Vite + Recharts |
 | Deploy | Render (backend) + Vercel (frontend) |
 
-Matches the Tweeds stack exactly: FastAPI + SQLAlchemy + pgvector on the backend, React + Vite on the frontend.
-
 ---
 
 ## Running locally
@@ -101,11 +99,25 @@ Dashboard at `http://localhost:5173`
 
 **Works:** Full ingestion pipeline, LLM analysis, pgvector semantic search, dashboard with charts, trend metrics, AI highlights, cost tracking, multi-tenant isolation, async jobs, structured logging.
 
-**Doesn't work:** Real auth (hardcoded author_id), tests, webhooks, scheduled re-ingest, cross-book comparison UI.
+**Doesn't work:** Real auth (hardcoded author_id), webhooks, scheduled re-ingest, cross-book comparison UI.
 
 **Next:** Real embeddings (OpenAI text-embedding-3-small), Supabase Auth JWT middleware, Celery + Redis for durable background jobs, response draft generation for actionable reviews.
 
 ---
+
+## Tests
+
+```bash
+cd backend
+source venv/bin/activate
+pytest
+```
+
+Covers the LLM adapter (JSON parsing, retries, cost), the ingestion job (status transitions, idempotency, failure handling) and the job-status API. The LLM and database are mocked, so no keys or network are needed.
+
+Two known issues are recorded as expected failures (`xfail`):
+- Embeddings are a hash-based placeholder, so search is not semantic yet (real embeddings are next).
+- `review_date` is set to the ingest time instead of the review's own date, so trends over time are not meaningful yet.
 
 ## Architecture decisions
 
